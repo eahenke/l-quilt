@@ -1,5 +1,5 @@
 import './App.css';
-import { Doc } from './ui/components/doc/Doc';
+import { Doc } from './ui/components/';
 
 function App() {
   return <Doc />;
