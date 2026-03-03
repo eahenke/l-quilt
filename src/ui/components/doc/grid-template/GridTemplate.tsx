@@ -1,5 +1,9 @@
 import './grid-template.css';
-import { GridTriangle, type TriangleOrientation } from './GridTriangle';
+import { useAppDispatch, useAppSelector } from '@/ui/hooks/state';
+import { selectTool, tilesAssigned } from '@/state/reducers/doc-reducer';
+import { FourTriangleCell } from './FourTriangleCell';
+import { SelectableProvider } from '@/ui/components/selectable/selectable-provider';
+import type { Coord } from '@/types/pattern';
 
 type GridTemplateProps = {
   grid: number[][][];
@@ -10,7 +14,24 @@ type CssVariableStyles = {
   [key: `--${string}`]: string | number;
 };
 
+const toCoord = (val: string): Coord => {
+  const [x, y, z] = val.split(',').map(x => parseInt(x, 10));
+
+  return [x, y, z];
+};
+
 export const GridTemplate = ({ grid }: GridTemplateProps) => {
+  const dispatch = useAppDispatch();
+  const currentTool = useAppSelector(selectTool);
+
+  const onTileAssign = (selected: Set<string>) => {
+    if (currentTool.type !== 'ASSIGN') {
+      return;
+    }
+    const tiles = Array.from(selected, toCoord);
+    dispatch(tilesAssigned({ tiles, group: 1 }));
+  };
+
   const cols = grid[0].length;
 
   // TODO: reconsider size here
@@ -25,25 +46,25 @@ export const GridTemplate = ({ grid }: GridTemplateProps) => {
       className="bg-white shadow-xl grid-template w-full h-full"
       style={gridContainerStyles}
     >
-      {grid.map((row, rowIdx) => {
-        return row.map((col, colIdx) => {
-          return (
-            <div
-              key={`${rowIdx}-${colIdx}`}
-              className="border-neutral-200 relative"
-            >
-              {col.map((_cell, cellIdx) => {
-                return (
-                  <GridTriangle
-                    key={`${rowIdx}-${colIdx}-${cellIdx}`}
-                    orientation={cellIdx as TriangleOrientation}
-                  />
-                );
-              })}
-            </div>
-          );
-        });
-      })}
+      <SelectableProvider onComplete={onTileAssign}>
+        {grid.map((row, rowIdx) => {
+          return row.map((col, colIdx) => {
+            return (
+              <div
+                key={`${rowIdx}-${colIdx}`}
+                className="border-neutral-200 relative"
+              >
+                <FourTriangleCell
+                  layers={col}
+                  key={`${rowIdx}-${colIdx}`}
+                  row={rowIdx}
+                  col={colIdx}
+                ></FourTriangleCell>
+              </div>
+            );
+          });
+        })}
+      </SelectableProvider>
     </div>
   );
 };

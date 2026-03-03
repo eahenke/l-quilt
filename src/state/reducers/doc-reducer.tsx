@@ -2,6 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '../store';
 import { createClassicGrid } from '@/utils/array';
+import type { Coord } from '@/types/pattern';
 
 // TODO: Clean up types, move to types folder
 type ToolType = 'ASSIGN' | 'ERASE';
@@ -11,7 +12,7 @@ interface Pattern {
   pattern: number[][][];
 }
 
-interface Layer {
+interface Group {
   name: string;
   order: number;
   type: 'COLOR' | 'IMAGE';
@@ -25,7 +26,7 @@ interface Tool {
 export interface DocState {
   name: string;
   pattern: Pattern | null;
-  layers: Layer[];
+  groups: Group[];
   currentLayer: number;
   tool: Tool;
 }
@@ -37,23 +38,23 @@ const initialState: DocState = {
     type: 'CLASSIC',
     pattern: createClassicGrid(10),
   },
-  layers: [
+  groups: [
     {
       name: '',
-      order: 0,
+      order: 1,
       type: 'COLOR',
       background: null,
     },
   ],
-  currentLayer: 0,
+  currentLayer: 1,
   tool: {
     type: 'ASSIGN',
   },
 };
 
 interface TilesAssignedPayload {
-  layer: number;
-  tiles: [number, number, number][]; // TODO: Handle other pattern types
+  group: number;
+  tiles: Coord[]; // TODO: Handle other pattern types
 }
 
 export const docSlice = createSlice({
@@ -61,11 +62,11 @@ export const docSlice = createSlice({
   initialState,
   reducers: {
     tilesAssigned: (state, action: PayloadAction<TilesAssignedPayload>) => {
-      action.payload.tiles.forEach(coords => {
-        if (!state.pattern?.pattern) return;
-        const [row, col, cell] = coords;
+      if (!state.pattern?.pattern) return;
 
-        state.pattern.pattern[row][col][cell] = action.payload.layer;
+      action.payload.tiles.forEach(coords => {
+        const [row, col, cell] = coords;
+        state.pattern!.pattern[row][col][cell] = action.payload.group;
       });
     },
   },
@@ -74,5 +75,6 @@ export const docSlice = createSlice({
 // Selectors
 // TODO: memoize?
 export const selectPattern = (state: RootState) => state.doc.pattern;
+export const selectTool = (state: RootState) => state.doc.tool;
 
 export const { tilesAssigned } = docSlice.actions;
