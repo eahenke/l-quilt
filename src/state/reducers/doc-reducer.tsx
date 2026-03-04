@@ -52,21 +52,27 @@ const initialState: DocState = {
   },
 };
 
-interface TilesAssignedPayload {
-  group: number;
-  tiles: Coord[]; // TODO: Handle other pattern types
-}
+export type TilesAssignedPayload = {
+  groups: Record<number, Coord[]>;
+};
 
 export const docSlice = createSlice({
   name: 'doc',
   initialState,
   reducers: {
     tilesAssigned: (state, action: PayloadAction<TilesAssignedPayload>) => {
-      if (!state.pattern?.pattern) return;
+      const { pattern } = state;
 
-      action.payload.tiles.forEach(coords => {
-        const [row, col, cell] = coords;
-        state.pattern!.pattern[row][col][cell] = action.payload.group;
+      if (!pattern?.pattern) {
+        return;
+      }
+
+      Object.entries(action.payload.groups).forEach(([group, coords]) => {
+        const groupNum = parseInt(group, 10);
+        coords.forEach(coord => {
+          const [row, col, cell] = coord;
+          pattern.pattern[row][col][cell] = groupNum;
+        });
       });
     },
   },

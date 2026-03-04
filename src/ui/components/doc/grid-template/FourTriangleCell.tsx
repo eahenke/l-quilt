@@ -1,5 +1,6 @@
 import { cn } from '@/external/ui/lib/utils';
 import { withSelectable } from '@/ui/components/selectable/Selectable';
+import { serializeCoord } from '@/utils/pattern';
 
 const POINTS_MAP = {
   // Top
@@ -67,8 +68,7 @@ export const FourTriangleCell = ({
       preserveAspectRatio="none"
     >
       {layers.map((layer, cellIdx) => {
-        // TODO: move to 3-nested grid util
-        const coordStr = [row, col, cellIdx].join(',');
+        const coordStr = serializeCoord([row, col, cellIdx]);
         return (
           <SelectableTriangle
             key={coordStr}
