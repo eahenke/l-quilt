@@ -15,7 +15,7 @@
   "aliases": {
     "components": "@/external/ui/components",
     "utils": "@/external/ui/lib/utils",
-    "ui": "@/external/ui/components/ui",
+    "ui": "@/external/ui/components/core",
     "lib": "@/external/ui/lib",
     "hooks": "@/external/ui/hooks"
   },

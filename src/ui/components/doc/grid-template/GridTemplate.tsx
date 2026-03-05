@@ -1,10 +1,16 @@
 import './grid-template.css';
 import { useAppSelector } from '@/ui/hooks/state';
-import { selectTool } from '@/state/reducers/doc-reducer';
+import {
+  selectCurrentGroup,
+  selectTool,
+  type Group,
+  type Tool,
+} from '@/state/reducers/doc-reducer';
 import { FourTriangleCell } from './FourTriangleCell';
 import { SelectableProvider } from '@/ui/components/selectable/selectable-provider';
 import { toCoord, type ClassicPatternGrid } from '@/utils/pattern';
 import { useAssignTool } from '@/ui/hooks/use-assign-tool/use-assign-tool';
+import { TOOLS } from '@/state/constants';
 
 type GridTemplateProps = {
   grid: ClassicPatternGrid;
@@ -15,18 +21,40 @@ type CssVariableStyles = {
   [key: `--${string}`]: string | number;
 };
 
+// TODO: clean up nullish typing of selected styles
+const getPreviewStyles = (currentTool: Tool, currentGroup: Group) => {
+  if (currentTool.type === TOOLS.ASSIGN) {
+    return {
+      background: currentGroup.background ?? undefined,
+    };
+  }
+
+  if (currentTool.type === TOOLS.ERASE) {
+    return {
+      background: 'transparent',
+    };
+  }
+
+  return;
+};
+
 export const GridTemplate = ({ grid }: GridTemplateProps) => {
   const currentTool = useAppSelector(selectTool);
+  const currentGroup = useAppSelector(selectCurrentGroup);
   const { tilesAssigned } = useAssignTool();
 
   const onTileAssign = (selected: Set<string>) => {
-    if (currentTool.type !== 'ASSIGN') {
-      return;
-    }
     const tiles = Array.from(selected, toCoord);
 
-    tilesAssigned({ tiles, group: 1 });
+    if (currentTool.type === TOOLS.ERASE) {
+      tilesAssigned({ tiles, group: 0 });
+    }
+    if (currentTool.type === TOOLS.ASSIGN) {
+      tilesAssigned({ tiles, group: 1 });
+    }
   };
+
+  const previewStyles = getPreviewStyles(currentTool, currentGroup);
 
   const cols = grid[0].length;
 
@@ -52,7 +80,8 @@ export const GridTemplate = ({ grid }: GridTemplateProps) => {
                   className="border-neutral-200 relative"
                 >
                   <FourTriangleCell
-                    layers={col}
+                    selectedStyles={previewStyles}
+                    cells={col}
                     key={`${rowIdx}-${colIdx}`}
                     row={rowIdx}
                     col={colIdx}

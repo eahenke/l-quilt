@@ -1,5 +1,7 @@
 import { cn } from '@/external/ui/lib/utils';
+import { selectGroupBackground } from '@/state/reducers/doc-reducer';
 import { withSelectable } from '@/ui/components/selectable/Selectable';
+import { useAppSelector } from '@/ui/hooks';
 import { serializeCoord } from '@/utils/pattern';
 
 const POINTS_MAP = {
@@ -18,27 +20,41 @@ export type TriangleOrientation = 0 | 1 | 2 | 3;
 type TriangleProps = {
   orientation: number;
   className?: string;
-  layer: number;
+  group: number;
   onMouseDown: () => void;
   onMouseEnter: () => void;
   isSelected: boolean;
+  selectedStyles?: {
+    background?: string;
+  };
 };
 
 const Triangle = ({
   orientation,
-  layer,
+  group,
   onMouseDown,
   onMouseEnter,
   isSelected,
+  selectedStyles,
 }: TriangleProps) => {
+  // TODO: Move this to groups hook and wrap
+  const groupBackground = useAppSelector(state =>
+    selectGroupBackground(state, group)
+  );
+
   if (orientation > 3) {
     return null;
   }
+
+  const defaultFill = groupBackground || 'transparent';
+  const selectedFill = selectedStyles?.background ?? defaultFill;
+  const fill = isSelected ? selectedFill : defaultFill;
+
   return (
     <polygon
       className="stroke-neutral-200 pointer-events-all"
       points={POINTS_MAP[orientation as TriangleOrientation]}
-      fill={isSelected || layer === 1 ? 'black' : 'transparent'}
+      fill={fill}
       strokeWidth={2}
       onMouseDown={onMouseDown}
       onMouseEnter={onMouseEnter}
@@ -47,17 +63,21 @@ const Triangle = ({
 };
 
 type FourTriangleCellProps = {
-  layers: number[];
+  cells: number[];
   row: number;
   col: number;
+  selectedStyles?: {
+    background?: string;
+  };
 };
 
 const SelectableTriangle = withSelectable<TriangleProps>(Triangle);
 
 export const FourTriangleCell = ({
-  layers,
+  cells,
   row,
   col,
+  selectedStyles,
 }: FourTriangleCellProps) => {
   return (
     <svg
@@ -67,14 +87,15 @@ export const FourTriangleCell = ({
       height="100%"
       preserveAspectRatio="none"
     >
-      {layers.map((layer, cellIdx) => {
+      {cells.map((cellVal, cellIdx) => {
         const coordStr = serializeCoord([row, col, cellIdx]);
         return (
           <SelectableTriangle
             key={coordStr}
             id={coordStr}
             orientation={cellIdx}
-            layer={layer}
+            group={cellVal}
+            selectedStyles={selectedStyles}
           />
         );
       })}

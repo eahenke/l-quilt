@@ -5,21 +5,21 @@ import { createClassicGrid } from '@/utils/array';
 import type { Coord } from '@/types/pattern';
 
 // TODO: Clean up types, move to types folder
-type ToolType = 'ASSIGN' | 'ERASE';
+export type ToolType = 'ASSIGN' | 'ERASE';
 
 interface Pattern {
   type: 'CLASSIC';
   pattern: number[][][];
 }
 
-interface Group {
+export interface Group {
   name: string;
   order: number;
   type: 'COLOR' | 'IMAGE';
   background: string | null; // TODO: or image blob?
 }
 
-interface Tool {
+export interface Tool {
   type: ToolType;
 }
 
@@ -27,7 +27,7 @@ export interface DocState {
   name: string;
   pattern: Pattern | null;
   groups: Group[];
-  currentLayer: number;
+  currentGroup: number;
   tool: Tool;
 }
 
@@ -41,12 +41,18 @@ const initialState: DocState = {
   groups: [
     {
       name: '',
+      order: 0,
+      type: 'COLOR',
+      background: 'transparent',
+    },
+    {
+      name: '',
       order: 1,
       type: 'COLOR',
-      background: null,
+      background: '#000000',
     },
   ],
-  currentLayer: 1,
+  currentGroup: 1,
   tool: {
     type: 'ASSIGN',
   },
@@ -75,12 +81,28 @@ export const docSlice = createSlice({
         });
       });
     },
+    toolChanged: (state, action: PayloadAction<ToolType>) => {
+      state.tool = {
+        type: action.payload,
+      };
+    },
   },
 });
 
 // Selectors
 // TODO: memoize?
+
+// Pattern
 export const selectPattern = (state: RootState) => state.doc.pattern;
+
+// Tool
 export const selectTool = (state: RootState) => state.doc.tool;
 
-export const { tilesAssigned } = docSlice.actions;
+// Group
+export const selectGroupBackground = (state: RootState, group: number) =>
+  state.doc.groups[group]?.background ?? '';
+export const selectCurrentGroup = (state: RootState) =>
+  state.doc.groups[state.doc.currentGroup];
+
+// Actions
+export const { tilesAssigned, toolChanged } = docSlice.actions;
