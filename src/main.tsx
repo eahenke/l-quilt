@@ -5,12 +5,17 @@ import './index.css';
 import App from './App.tsx';
 import { store } from './state/store.tsx';
 import { UiComponentProvider } from './external/ui/components';
+import { SidebarProvider } from './external/ui/components/core/sidebar.tsx';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <Provider store={store}>
       <UiComponentProvider>
-        <App />
+        <div className="h-full">
+          <SidebarProvider className="h-full" open={true}>
+            <App />
+          </SidebarProvider>
+        </div>
       </UiComponentProvider>
     </Provider>
   </StrictMode>

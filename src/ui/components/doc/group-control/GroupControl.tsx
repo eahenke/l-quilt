@@ -14,9 +14,7 @@ export const GroupControl = ({ className }: GroupControlProps) => {
   const { addGroup } = useGroups();
 
   return (
-    <div
-      className={cn('flex flex-col gap-4 overflow-y-auto h-full', className)}
-    >
+    <div className={cn('flex flex-col gap-4 h-full', className)}>
       <p className="text-center">Groups</p>
       <IconButton
         className="self-center"
@@ -24,7 +22,6 @@ export const GroupControl = ({ className }: GroupControlProps) => {
         icon={<PlusCircle />}
         onClick={addGroup}
       />
-      <hr />
       {groupIds.map(id => {
         return <Group key={id} id={id} />;
       })}

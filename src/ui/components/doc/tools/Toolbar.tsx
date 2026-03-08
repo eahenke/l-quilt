@@ -36,24 +36,29 @@ export const Toolbar = () => {
   /**
    TODO:
     - style cursor differently based on tool
-    - Fix positioning relative to grid
     - Improve styling of active element
    */
   return (
-    <div className={cn('rounded-4xl bg-white shadow-2xl py-2 px-4 flex gap-4')}>
-      {TOOLBAR_ITEMS.map(({ type, text, Icon }) => {
-        return (
-          <IconButton
-            className={cn({
-              'border-ring border': currentTool.type === type,
-            })}
-            key={type}
-            onClick={() => handleClick(type)}
-            tooltip={text}
-            icon={<Icon />}
-          />
-        );
-      })}
+    <div className="px-16 flex flex-col gap-4">
+      <p className="text-center">Tools</p>
+      <div className={cn('grid grid-cols-2')}>
+        {TOOLBAR_ITEMS.map(({ type, text, Icon }) => {
+          return (
+            <IconButton
+              className={cn(
+                {
+                  'border-ring border': currentTool.type === type,
+                },
+                'w-10 h-10'
+              )}
+              key={type}
+              onClick={() => handleClick(type)}
+              tooltip={text}
+              icon={<Icon />}
+            />
+          );
+        })}
+      </div>
     </div>
   );
 };
