@@ -1,4 +1,8 @@
-import { createSlice } from '@reduxjs/toolkit';
+import {
+  createSlice,
+  createEntityAdapter,
+  type EntityState,
+} from '@reduxjs/toolkit';
 import type { PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '../store';
 import { createClassicGrid } from '@/utils/array';
@@ -14,9 +18,14 @@ interface Pattern {
 
 export interface Group {
   name: string;
-  order: number;
+  id: number;
   type: 'COLOR' | 'IMAGE';
   background: string | null; // TODO: or image blob?
+}
+
+interface GroupState extends EntityState<Group, number> {
+  currentGroup: number;
+  maxId: number;
 }
 
 export interface Tool {
@@ -26,10 +35,30 @@ export interface Tool {
 export interface DocState {
   name: string;
   pattern: Pattern | null;
-  groups: Group[];
-  currentGroup: number;
+  groups: GroupState;
   tool: Tool;
 }
+
+const groupsAdapter = createEntityAdapter<Group>({
+  sortComparer: (a, b) => {
+    return a.id - b.id;
+  },
+});
+
+const initialGroupState: GroupState = groupsAdapter.getInitialState(
+  {
+    currentGroup: 1,
+    maxId: 1,
+  },
+  [
+    {
+      name: '',
+      id: 1,
+      type: 'COLOR',
+      background: '#000',
+    },
+  ]
+);
 
 const initialState: DocState = {
   name: '',
@@ -38,21 +67,7 @@ const initialState: DocState = {
     type: 'CLASSIC',
     pattern: createClassicGrid(10),
   },
-  groups: [
-    {
-      name: '',
-      order: 0,
-      type: 'COLOR',
-      background: 'transparent',
-    },
-    {
-      name: '',
-      order: 1,
-      type: 'COLOR',
-      background: '#000000',
-    },
-  ],
-  currentGroup: 1,
+  groups: initialGroupState,
   tool: {
     type: 'ASSIGN',
   },
@@ -86,6 +101,20 @@ export const docSlice = createSlice({
         type: action.payload,
       };
     },
+    groupAdded: state => {
+      const newId = state.groups.maxId + 1;
+
+      groupsAdapter.addOne(state.groups, {
+        name: '',
+        id: newId,
+        type: 'COLOR',
+        background: 'transparent',
+      });
+      state.groups.maxId = newId;
+    },
+    groupChanged: (state, action: PayloadAction<number>) => {
+      state.groups.currentGroup = action.payload;
+    },
   },
 });
 
@@ -99,10 +128,26 @@ export const selectPattern = (state: RootState) => state.doc.pattern;
 export const selectTool = (state: RootState) => state.doc.tool;
 
 // Group
-export const selectGroupBackground = (state: RootState, group: number) =>
-  state.doc.groups[group]?.background ?? '';
-export const selectCurrentGroup = (state: RootState) =>
-  state.doc.groups[state.doc.currentGroup];
+export const {
+  selectById: selectGroup,
+  selectAll: selectGroups,
+  selectIds: selectGroupIds,
+} = groupsAdapter.getSelectors((state: RootState) => state.doc.groups);
+
+export const selectGroupBackground = (state: RootState, groupId: number) => {
+  if (groupId === 0) return 'transparent';
+
+  const group = groupsAdapter
+    .getSelectors()
+    .selectById(state.doc.groups, groupId);
+  return group.background ?? '';
+};
+
+export const selectCurrentGroup = (state: RootState): Group =>
+  groupsAdapter
+    .getSelectors()
+    .selectById(state.doc.groups, state.doc.groups.currentGroup);
 
 // Actions
-export const { tilesAssigned, toolChanged } = docSlice.actions;
+export const { tilesAssigned, toolChanged, groupAdded, groupChanged } =
+  docSlice.actions;
