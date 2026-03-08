@@ -50,7 +50,7 @@ export const GridTemplate = ({ grid }: GridTemplateProps) => {
       tilesAssigned({ tiles, group: 0 });
     }
     if (currentTool.type === TOOLS.ASSIGN) {
-      tilesAssigned({ tiles, group: 1 });
+      tilesAssigned({ tiles, group: currentGroup.id });
     }
   };
 
