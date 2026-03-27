@@ -1,4 +1,9 @@
-import { groupAdded, groupChanged } from '@/state/reducers/doc-reducer';
+import {
+  groupAdded,
+  groupChanged,
+  groupUpdated,
+  type Group,
+} from '@/state/reducers/doc-reducer';
 import { useAppDispatch } from '../state';
 
 export const useGroups = () => {
@@ -8,12 +13,17 @@ export const useGroups = () => {
     dispatch(groupAdded());
   };
 
-  const changeGroup = (id: number) => {
+  const changeActiveGroup = (id: number) => {
     dispatch(groupChanged(id));
+  };
+
+  const updateGroup = (id: number, changes: Partial<Group>) => {
+    dispatch(groupUpdated({ id, ...changes }));
   };
 
   return {
     addGroup,
-    changeGroup,
+    changeActiveGroup,
+    updateGroup,
   };
 };

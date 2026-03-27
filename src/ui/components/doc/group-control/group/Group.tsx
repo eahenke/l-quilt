@@ -1,4 +1,5 @@
 import { Button } from '@/external/ui/components/core/button';
+import { InputColor } from '@/external/ui/components/input-color';
 import { cn } from '@/external/ui/lib/utils';
 import { selectCurrentGroup, selectGroup } from '@/state/reducers/doc-reducer';
 import { useAppSelector, useGroups } from '@/ui/hooks';
@@ -10,17 +11,22 @@ type GroupProps = {
 export const Group = ({ id }: GroupProps) => {
   const group = useAppSelector(state => selectGroup(state, id));
   const currentGroup = useAppSelector(selectCurrentGroup);
-  const { changeGroup } = useGroups();
+  const { changeActiveGroup, updateGroup } = useGroups();
 
   const isSelected = id === currentGroup.id;
   const groupLabel = group.name || `Group ${id}`;
 
+  const handleColorChange = (color: string) => {
+    updateGroup(id, { background: color });
+  };
+
   return (
+    // TODO: This is not keyboard focusable for some reason
     <Button
       className="w-full h-auto"
       variant="ghost"
       asChild
-      onClick={() => changeGroup(id)}
+      onClick={() => changeActiveGroup(id)}
     >
       <div
         className={cn(
@@ -28,9 +34,10 @@ export const Group = ({ id }: GroupProps) => {
           'flex justify-start items-center gap-4 p-4'
         )}
       >
-        <div
-          className={cn('border h-10 w-10')}
-          style={{ backgroundColor: group.background || '' }}
+        <InputColor
+          className="h-10 w-10 border"
+          color={group.background || ''}
+          onChange={handleColorChange}
         />
         {/* TODO: Create Typography scale/components */}
         <span>{groupLabel}</span>

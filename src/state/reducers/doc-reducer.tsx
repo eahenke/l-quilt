@@ -55,7 +55,7 @@ const initialGroupState: GroupState = groupsAdapter.getInitialState(
       name: '',
       id: 1,
       type: 'COLOR',
-      background: '#000',
+      background: '#000000',
     },
   ]
 );
@@ -108,12 +108,19 @@ export const docSlice = createSlice({
         name: '',
         id: newId,
         type: 'COLOR',
-        background: 'transparent',
+        background: '#FFFFFF',
       });
       state.groups.maxId = newId;
     },
     groupChanged: (state, action: PayloadAction<number>) => {
       state.groups.currentGroup = action.payload;
+    },
+    groupUpdated: (
+      state,
+      action: PayloadAction<{ id: number } & Partial<Group>>
+    ) => {
+      const { id, ...changes } = action.payload;
+      groupsAdapter.updateOne(state.groups, { id, changes });
     },
   },
 });
@@ -149,5 +156,10 @@ export const selectCurrentGroup = (state: RootState): Group =>
     .selectById(state.doc.groups, state.doc.groups.currentGroup);
 
 // Actions
-export const { tilesAssigned, toolChanged, groupAdded, groupChanged } =
-  docSlice.actions;
+export const {
+  tilesAssigned,
+  toolChanged,
+  groupAdded,
+  groupChanged,
+  groupUpdated,
+} = docSlice.actions;
