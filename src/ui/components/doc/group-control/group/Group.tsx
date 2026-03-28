@@ -1,3 +1,4 @@
+import { EditableText } from '@/external/ui/components';
 import { Button } from '@/external/ui/components/core/button';
 import { InputColor } from '@/external/ui/components/input-color';
 import { cn } from '@/external/ui/lib/utils';
@@ -20,6 +21,10 @@ export const Group = ({ id }: GroupProps) => {
     updateGroup(id, { background: color });
   };
 
+  const handleNameChange = (name: string) => {
+    updateGroup(id, { name });
+  };
+
   return (
     // TODO: This is not keyboard focusable for some reason
     <Button
@@ -40,7 +45,9 @@ export const Group = ({ id }: GroupProps) => {
           onChange={handleColorChange}
         />
         {/* TODO: Create Typography scale/components */}
-        <span>{groupLabel}</span>
+        <EditableText label="Rename group" onSave={handleNameChange}>
+          {groupLabel}
+        </EditableText>
       </div>
     </Button>
   );
